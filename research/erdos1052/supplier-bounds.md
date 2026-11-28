@@ -1,11 +1,12 @@
 # A large prime must supply the 17-part
 
-Let n be unitary perfect with 17 as its only repeated odd prime. Write `a = v₂(n)`, `e = v₁₇(n)`, and let P contain its simple odd prime factors. Assume `a ≡ 4 (mod 8)` and `256 | e`. If 5 or 11 divides n, some p in P with `17 | p+1` satisfies the bound in its row.
+Let n be unitary perfect with 17 as its only repeated odd prime. Write `a = v₂(n)`, `e = v₁₇(n)`, and let P contain its simple odd prime factors. Assume `a ≡ 4 (mod 8)` and `256 | e`. If 5 or 11 divides n, some p in P with `17 | p+1` is at least **5,226,853** or **80,317,723**, respectively. The middle row records the intermediate bound before using the analytic step.
 
 | Divisor of n | Lower bound on p | Capacity below the bound | Capacity including the bound |
 |---:|---:|---:|---:|
 | 5 | 5,226,853 | 254 | 256 |
-| 11 | 20,727,283 | 254 | 255 |
+| 11, using only prime-factor closure | 20,727,283 | 254 | 255 |
+| 11, using the forced divisor 13 | **80,317,723** | 254 | 255 |
 
 This is a necessary condition. The first prime reaching the capacity threshold need not occur in any solution. The upper bound on a sought in [#46430](https://github.com/lefttosolve2/open-math-agents/pull/46430) remains open in both rows.
 
@@ -29,7 +30,21 @@ Choose s equal to 5 or 11 according to the row. Its successor is divisible by 3,
 
 Run `node research/erdos1052/supplier-bounds.js` to reproduce the table. One implementation uses a smallest-prime-factor sieve with forward induction. The other uses ordinary trial division with recursive tests and independently groups candidate primes on both sides of the cutoff. It suffices in the second implementation to test p congruent to 67 modulo 102. Indeed p is odd, p is −1 modulo 17, and p is 1 modulo 3 since neither exceptional supplier has successor divisible by 17. At the boundary the first row has 886 candidate primes in 196 groups, and the second has 826 in 192 groups.
 
-The companion Lean file formalizes the symbolic divisibility argument as a draft. The numerical bounds are reproducible finite computations. Neither is claimed here as a project checker acceptance.
+## Why 11 forces 13 and sharpens the bound
+
+Suppose s = 11. If a < 11, its residue forces a = 4. The successors of 11 and 3 already supply four factors of 2, exactly the entire two-part needed from the simple-prime successors in the balance. All successors are even, so P would be exactly {3,11}. Their successors supply no factor of 17, contradicting the required e−1. Hence a ≥ 11.
+
+Suppose now that 13 is absent. In the parent reduction's path estimate, 11 is the only prime whose successor is divisible by 3. A prime whose successor is divisible by 11 is at least 43. A prime assigned to 7 is at least 181 once 13 is excluded, by the parent's `nx7` lemma. The corresponding weights for 3 and 7 are at most `(4/3)(12/11)(44/42)` and `(8/7)(182/180)`. The weights for 31 and 61 and the bound for leaves whose successor is divisible by 17 are as in [the repeated-17 reduction](https://github.com/lefttosolve2/open-math-agents/pull/46430). The leaf and path theorems then give the following upper bound on abundance.
+
+```
+(2049/2048)(83522/83521)(4/3)(12/11)(44/42)(8/7)(182/180)
+  × (32/31)(62/61)(488/486)(128/126)(2048/2047)(289/286)(68/66)(136/134)
+= 478532555767808 / 240080367518145 < 2.
+```
+
+Unitary perfection gives abundance exactly 2. Thus 13 belongs to P, and its successor 14 consumes the only factor of 7. Repeat both capacity computations with the extra rule that any prime other than 13 with successor divisible by 7 is ineligible. The first prime where the upper bound reaches 255 is 80,317,723. The enumeration at that boundary contains 720 candidates in 185 groups.
+
+`SeedAndSuccessors.lean` and `ElevenForcesThirteen.lean` contain drafts of the two symbolic arguments. The script checks the finite bounds independently of Lean. A project checker verdict for either of these research files is outstanding.
 
 ## Other divisors excluded from a
 
